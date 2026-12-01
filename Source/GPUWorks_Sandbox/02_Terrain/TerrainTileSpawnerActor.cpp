@@ -130,9 +130,9 @@ void ATerrainTileSpawnerActor::UpdateTiles()
 				mpGPUProgramObj->SetVector2fArg(2, FVector2f(mMapBuffer, mMapBuffer)); // Buffer size
 
 				Gpu::DispatchDescription dispatchDesc;
-				dispatchDesc.Dim = 2;
-				dispatchDesc.Global[0] = mapSize;
-				dispatchDesc.Global[1] = mapSize;
+				dispatchDesc.mDim = 2;
+				dispatchDesc.mGlobal[0] = mapSize;
+				dispatchDesc.mGlobal[1] = mapSize;
 				mpGPUContextObj->GetDefaultQueue()->Dispatch(*mpGPUProgramObj->GetKernel(), dispatchDesc);
 
 				data.mpTexture = data.mpGPUImage->CreateTexture2D(mpGPUContextObj, true);

@@ -8,7 +8,7 @@ public class GPUWorks_SandboxEditorTarget : TargetRules
 	public GPUWorks_SandboxEditorTarget( TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Editor;
-		DefaultBuildSettings = BuildSettingsVersion.V5;
+		DefaultBuildSettings = BuildSettingsVersion.Latest;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 		ExtraModuleNames.Add("GPUWorks_Sandbox");
 	}

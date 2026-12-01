@@ -8,6 +8,7 @@
 *.vcxproj.filters
 *.vsconfig
 *.sln
+*.slnx
 *.blend1
 
 

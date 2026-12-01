@@ -16,46 +16,46 @@ public:
 
 	virtual void PostLoad() override;
 public:
-	UFUNCTION(CallInEditor, BlueprintCallable, Category = "CL")
+	UFUNCTION(CallInEditor, BlueprintCallable, Category = "GPU")
 	void ClearTexture();
 
-	UFUNCTION(CallInEditor, BlueprintCallable, Category = "CL")
+	UFUNCTION(CallInEditor, BlueprintCallable, Category = "GPU")
 	void CreateTexture2D();
 
-	UFUNCTION(CallInEditor, BlueprintCallable, Category = "CL")
+	UFUNCTION(CallInEditor, BlueprintCallable, Category = "GPU")
 	void CreateTexture2DArray();
 
-	UFUNCTION(CallInEditor, BlueprintCallable, Category = "CL")
+	UFUNCTION(CallInEditor, BlueprintCallable, Category = "GPU")
 	void CopyTexture2DToRenderTarget2D();
 public:
-	UPROPERTY(VisibleAnywhere, Transient, Category = "CL")
+	UPROPERTY(VisibleAnywhere, Transient, Category = "GPU")
 	TObjectPtr<UTexture2D> mpTexture2D = nullptr;
 
-	UPROPERTY(VisibleAnywhere, Transient, Category = "CL")
+	UPROPERTY(VisibleAnywhere, Transient, Category = "GPU")
 	TObjectPtr<UTexture2DArray> mpTexture2DArray = nullptr;
 
-	UPROPERTY(EditAnywhere, Category = "CL")
+	UPROPERTY(EditAnywhere, Category = "GPU")
 	TObjectPtr<UTextureRenderTarget2D> mpTargetRenderTarget2D = nullptr;
 
-	UPROPERTY(EditAnywhere, Category = "CL|Texture")
+	UPROPERTY(EditAnywhere, Category = "GPU|Texture")
 	FLinearColor mWriteColor;
 
-	UPROPERTY(EditAnywhere, Category = "CL|Texture")
+	UPROPERTY(EditAnywhere, Category = "GPU|Texture")
 	uint32 mTextureWidth = 0;
 
-	UPROPERTY(EditAnywhere, Category = "CL|Texture")
+	UPROPERTY(EditAnywhere, Category = "GPU|Texture")
 	uint32 mTextureHeight = 0;
 
-	UPROPERTY(EditAnywhere, Category = "CL|Texture")
+	UPROPERTY(EditAnywhere, Category = "GPU|Texture")
 	uint32 mTextureLayers = 1;
 
-	UPROPERTY(EditAnywhere, Category = "CL|Texture")
+	UPROPERTY(EditAnywhere, Category = "GPU|Texture")
 	bool mGenerateMips = false;
 
-	UPROPERTY(EditAnywhere, Category = "CL|Texture")
+	UPROPERTY(EditAnywhere, Category = "GPU|Texture")
 	bool mIsSRGB = true;
 
-	UPROPERTY(EditAnywhere, Category = "CL|Texture")
+	UPROPERTY(EditAnywhere, Category = "GPU|Texture")
 	bool mIsAsyncGen = false;
 private:
 	UPROPERTY()

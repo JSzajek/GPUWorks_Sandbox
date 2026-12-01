@@ -49,13 +49,13 @@ void ATextureGenActor::CreateTexture2D()
 	float writeColor[4] = { mWriteColor.R, mWriteColor.G, mWriteColor.B, mWriteColor.A };
 	buffer->UploadFloatArray(mpGPUContextObject, TArray<float>(writeColor, 4));
 
-	const FString programString("__kernel void write_color_img(read_write image2d_t output, __global const float* write_color)\n" 
-								"{ const int2 coord = (int2)(get_global_id(0), get_global_id(1)); \n"
+	const FString programString("GPU_KERNEL void write_color_img(read_write image2d_t output, GPU_GLOBAL const float* write_color)\n" 
+								"{ const int2 coord = (int2)(GPU_GLOBAL_ID_X(), GPU_GLOBAL_ID_Y()); \n"
 								"  const float4 color = (float4)(write_color[0], write_color[1], write_color[2], write_color[3]); \n"
 								"  write_imagef(output, coord, color); }");
 
 	UGPUProgramObject* program = NewObject<UGPUProgramObject>();
-	program->BuildFromSource(mpGPUContextObject, programString);
+	program->BuildFromSource(mpGPUContextObject, EGPUProgramLanguage::Shared, programString);
 
 	program->SetKernel("write_color_img");
 
@@ -63,9 +63,9 @@ void ATextureGenActor::CreateTexture2D()
 	program->SetBufferArg(1, buffer);
 
 	Gpu::DispatchDescription dispatchDesc;
-	dispatchDesc.Dim = 2;
-	dispatchDesc.Global[0] = mTextureWidth;
-	dispatchDesc.Global[1] = mTextureHeight;
+	dispatchDesc.mDim = 2;
+	dispatchDesc.mGlobal[0] = mTextureWidth;
+	dispatchDesc.mGlobal[1] = mTextureHeight;
 	std::shared_ptr<Gpu::IEvent> event = mpGPUContextObject->GetDefaultQueue()->Dispatch(*program->GetKernel(), dispatchDesc);
 	if (!event)
 		return;
@@ -79,7 +79,14 @@ void ATextureGenActor::CreateTexture2D()
 	}
 	else
 	{
-		image->UpdateTexture2D(mpGPUContextObject, mpTexture2D);
+		if (mIsAsyncGen)
+		{
+			image->UpdateTexture2DAsync(mpGPUContextObject, mpTexture2D, nullptr);
+		}
+		else
+		{
+			image->UpdateTexture2D(mpGPUContextObject, mpTexture2D);
+		}
 	}
 }
 
@@ -97,14 +104,14 @@ void ATextureGenActor::CreateTexture2DArray()
 	float writeColor[4] = { mWriteColor.R, mWriteColor.G, mWriteColor.B, mWriteColor.A };
 	buffer->UploadFloatArray(mpGPUContextObject, TArray<float>(writeColor, 4));
 
-	const FString programString("__kernel void write_color_img(read_write image2d_array_t output, __global const float* write_color, float num_layers)\n" 
-								"{ const int4 coord = (int4)(get_global_id(0), get_global_id(1), get_global_id(2), 0); \n"
-								"  float layer_mod = 1.0f - ((float)get_global_id(2) / num_layers); \n"
+	const FString programString("GPU_KERNEL void write_color_img(read_write image2d_array_t output, GPU_GLOBAL const float* write_color, float num_layers)\n" 
+								"{ const int4 coord = (int4)(GPU_GLOBAL_ID_X(), GPU_GLOBAL_ID_Y(), GPU_GLOBAL_ID_Z(), 0); \n"
+								"  float layer_mod = 1.0f - ((float)GPU_GLOBAL_ID_Z() / num_layers); \n"
 								"  const float4 color = (float4)(write_color[0] * layer_mod, write_color[1] * layer_mod, write_color[2] * layer_mod, write_color[3]); \n"
 								"  write_imagef(output, coord, color); }");
 
 	UGPUProgramObject* program = NewObject<UGPUProgramObject>();
-	program->BuildFromSource(mpGPUContextObject, programString);
+	program->BuildFromSource(mpGPUContextObject, EGPUProgramLanguage::Shared, programString);
 
 	program->SetKernel("write_color_img");
 
@@ -113,10 +120,10 @@ void ATextureGenActor::CreateTexture2DArray()
 	program->SetFloatArg(2, static_cast<float>(mTextureLayers));
 
 	Gpu::DispatchDescription dispatchDesc;
-	dispatchDesc.Dim = 3;
-	dispatchDesc.Global[0] = mTextureWidth;
-	dispatchDesc.Global[1] = mTextureHeight;
-	dispatchDesc.Global[2] = mTextureLayers;
+	dispatchDesc.mDim = 3;
+	dispatchDesc.mGlobal[0] = mTextureWidth;
+	dispatchDesc.mGlobal[1] = mTextureHeight;
+	dispatchDesc.mGlobal[2] = mTextureLayers;
 	std::shared_ptr<Gpu::IEvent> event = mpGPUContextObject->GetDefaultQueue()->Dispatch(*program->GetKernel(), dispatchDesc);
 	if (!event)
 		return;
@@ -150,13 +157,13 @@ void ATextureGenActor::CopyTexture2DToRenderTarget2D()
 	float writeColor[4] = { mWriteColor.R, mWriteColor.G, mWriteColor.B, mWriteColor.A };
 	buffer->UploadFloatArray(mpGPUContextObject, TArray<float>(writeColor, 4));
 
-	const FString programString("__kernel void write_color_img(read_write image2d_t output, __global const float* write_color)\n" 
-								"{ const int2 coord = (int2)(get_global_id(0), get_global_id(1)); \n"
+	const FString programString("GPU_KERNEL void write_color_img(read_write image2d_t output, GPU_GLOBAL const float* write_color)\n" 
+								"{ const int2 coord = (int2)(GPU_GLOBAL_ID_X(), GPU_GLOBAL_ID_Y()); \n"
 								"  const float4 color = (float4)(write_color[0], write_color[1], write_color[2], write_color[3]); \n"
 								"  write_imagef(output, coord, color); }");
 
 	UGPUProgramObject* program = NewObject<UGPUProgramObject>();
-	program->BuildFromSource(mpGPUContextObject, programString);
+	program->BuildFromSource(mpGPUContextObject, EGPUProgramLanguage::Shared, programString);
 
 	program->SetKernel("write_color_img");
 
@@ -164,9 +171,9 @@ void ATextureGenActor::CopyTexture2DToRenderTarget2D()
 	program->SetBufferArg(1, buffer);
 
 	Gpu::DispatchDescription dispatchDesc;
-	dispatchDesc.Dim = 2;
-	dispatchDesc.Global[0] = mTextureWidth;
-	dispatchDesc.Global[1] = mTextureHeight;
+	dispatchDesc.mDim = 2;
+	dispatchDesc.mGlobal[0] = mTextureWidth;
+	dispatchDesc.mGlobal[1] = mTextureHeight;
 	std::shared_ptr<Gpu::IEvent> event = mpGPUContextObject->GetDefaultQueue()->Dispatch(*program->GetKernel(), dispatchDesc);
 	if (!event)
 		return;

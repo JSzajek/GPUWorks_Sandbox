@@ -77,9 +77,9 @@ void AGPUNoiseTextureGenActor::TickActor(float DeltaTime,
 		mpGPUProgramObj->SetFloatArg(1, realTime_s);
 
 		Gpu::DispatchDescription dispatchDesc;
-		dispatchDesc.Dim = 2;
-		dispatchDesc.Global[0] = mTextureSize;
-		dispatchDesc.Global[1] = mTextureSize;
+		dispatchDesc.mDim = 2;
+		dispatchDesc.mGlobal[0] = mTextureSize;
+		dispatchDesc.mGlobal[1] = mTextureSize;
 		std::shared_ptr<Gpu::IEvent> event = mpGPUContextObj->GetDefaultQueue()->Dispatch(*mpGPUProgramObj->GetKernel(), dispatchDesc);
 		event->Wait();
 

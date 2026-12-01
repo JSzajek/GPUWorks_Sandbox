@@ -230,8 +230,8 @@ void ASimRopeActor::BeginReadback(double DeltaTime)
 		mpForcesProgram->SetFloatArg(3, DeltaTime);
 
 		Gpu::DispatchDescription dispatchDesc;
-		dispatchDesc.Dim = 1;
-		dispatchDesc.Global[0] = mRopeParticles.Num();
+		dispatchDesc.mDim = 1;
+		dispatchDesc.mGlobal[0] = mRopeParticles.Num();
 		mpQueue->Dispatch(*mpForcesProgram->GetKernel(), dispatchDesc);
 	}
 
@@ -242,8 +242,8 @@ void ASimRopeActor::BeginReadback(double DeltaTime)
 		mpConstraintsProgram->SetFloatArg(2, mStiffness);
 
 		Gpu::DispatchDescription dispatchDesc;
-		dispatchDesc.Dim = 1;
-		dispatchDesc.Global[0] = mRopeConstraints.Num();
+		dispatchDesc.mDim = 1;
+		dispatchDesc.mGlobal[0] = mRopeConstraints.Num();
 		mpQueue->Dispatch(*mpConstraintsProgram->GetKernel(), dispatchDesc);
 	}
 
@@ -252,8 +252,8 @@ void ASimRopeActor::BeginReadback(double DeltaTime)
 		TRACE_CPUPROFILER_EVENT_SCOPE(ASimRopeActor::Enforce);
 
 		Gpu::DispatchDescription dispatchDesc;
-		dispatchDesc.Dim = 1;
-		dispatchDesc.Global[0] = 1;
+		dispatchDesc.mDim = 1;
+		dispatchDesc.mGlobal[0] = 1;
 		mpQueue->Dispatch(*mpEnforceProgram->GetKernel(), dispatchDesc);
 	}
 

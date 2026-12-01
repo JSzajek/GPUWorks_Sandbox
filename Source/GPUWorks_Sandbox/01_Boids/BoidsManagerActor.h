@@ -31,13 +31,16 @@ public:
 	virtual void PostEditChangeProperty(struct FPropertyChangedEvent& PropertyChangedEvent) override;
 #endif
 public:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids|GPU")
+	EGPUBackend mBackend = EGPUBackend::OpenCL;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids|GPU")
 	TObjectPtr<UGPUProgramAsset> mpProgramAsset = nullptr;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids|GPU")
 	FString mKernelName;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids|Rendering")
 	TObjectPtr<UStaticMesh> mpMesh = nullptr;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids")
@@ -67,7 +70,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids")
 	float mBounceFactor = 0.1f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids|Rendering")
 	bool mUseInstancing = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boids|Debug")

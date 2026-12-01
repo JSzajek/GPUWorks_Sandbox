@@ -18,10 +18,16 @@ void ABoidsManagerActor::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (!mpProgramAsset)
+	{
+		UE_LOG(LogTemp, Error, TEXT("GPU Program is not initialized!"));
+		return;
+	}
+
 	// Dependencies Initialization --------------------------------------------
 	Gpu::FactoryDesc factoryDesc;
-	factoryDesc.PreferredBackend = Gpu::Backend::OpenCL;
-	factoryDesc.bAllowFallback = false;
+	factoryDesc.mPreferredBackend = ConvertToGpuBackend(mBackend);
+	factoryDesc.mAllowFallback = false;
 
 	mpGPUCore = Gpu::Factory::Create(factoryDesc);
 	mpGPUDevice = mpGPUCore->GetDevice(0);
@@ -99,23 +105,23 @@ void ABoidsManagerActor::BeginPlay()
 
 		// ------------------------------------------------
 
-		FString programSource = mpProgramAsset->GetSourceCodeForBackend(mpGPUContext->GetBackend());
+		FString programSource = mpProgramAsset->GetSourceCodeForLanguage(mpProgramAsset->Language);
 		const std::string programStr(TCHAR_TO_UTF8(*programSource));
-		mpGPUProgram = mpGPUContext->CreateProgramFromSource(programStr);
+		mpGPUProgram = mpGPUContext->CreateProgramFromSource(programStr, ConvertToGpuProgramLanguage(mpProgramAsset->Language));
 
 		const std::string kernelStr(TCHAR_TO_UTF8(*mKernelName));
 		mpGPUKernel = mpGPUProgram->CreateKernel(kernelStr);
 
 		Gpu::BufferDescription bufferDesc;
-		bufferDesc.InitialData = mPositions.GetData();
-		bufferDesc.SizeBytes = mNumberOfBoids * sizeof(FVector4f);
-		bufferDesc.SyncMode = Gpu::BufferSyncMode::ZeroCopy;
+		bufferDesc.mpInitialData = mPositions.GetData();
+		bufferDesc.mSizeBytes = mNumberOfBoids * sizeof(FVector4f);
+		bufferDesc.mSyncMode = Gpu::BufferSyncMode::ZeroCopy;
 		mpPositionsBuffer = mpGPUContext->CreateBuffer(bufferDesc);
 
-		bufferDesc.InitialData = mVelocities.GetData();
+		bufferDesc.mpInitialData = mVelocities.GetData();
 		mpVelocitiesBuffer = mpGPUContext->CreateBuffer(bufferDesc);
 
-		bufferDesc.InitialData = mVelocities.GetData();
+		bufferDesc.mpInitialData = mVelocities.GetData();
 		mpAccelerationBuffer = mpGPUContext->CreateBuffer(bufferDesc);
 
 		mpGPUKernel->SetValueArg(0, mNumberOfBoids);
@@ -169,8 +175,8 @@ void ABoidsManagerActor::TickActor(float DeltaTime,
 
 			size_t globalWork[1] = { mNumberOfBoids };
 			Gpu::DispatchDescription dispatchDesc;
-			dispatchDesc.Dim = 1;
-			dispatchDesc.Global[0] = mNumberOfBoids;
+			dispatchDesc.mDim = 1;
+			dispatchDesc.mGlobal[0] = mNumberOfBoids;
 			mpGPUQueue->Dispatch(*mpGPUKernel, dispatchDesc);
 
 			const size_t dataSize = mNumberOfBoids * sizeof(FVector4f);
